@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Athayya Sharfina Farahiyah — Financial Engineer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@300;400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0d0d0d;
+    --paper: #f5f0e8;
+    --cream: #ede7d4;
+    --gold: #b8860b;
+    --gold-light: #d4a017;
+    --muted: #6b6455;
+    --accent: #1a3a2a;
+    --rule: rgba(184,134,11,0.3);
+  }
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--paper); color: var(--ink); font-family: 'Cormorant Garamond', serif; font-size: 18px; line-height: 1.7; overflow-x: hidden; }
+
+  /* NAV */
+  nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center; padding: 1.2rem 3rem; background: rgba(245,240,232,0.92); backdrop-filter: blur(14px); border-bottom: 1px solid var(--rule); }
+  .nav-logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 0.85rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent); }
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a { font-family: 'DM Mono', monospace; font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); text-decoration: none; transition: color 0.2s; cursor: pointer; }
+  .nav-links a:hover { color: var(--gold); }
+  .nav-links a.active { color: var(--gold); }
+
+  /* HERO */
+  .hero { min-height: 100vh; display: grid; grid-template-columns: 1fr 1fr; padding-top: 80px; position: relative; overflow: hidden; }
+  .hero::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 70% 40%, rgba(184,134,11,0.06) 0%, transparent 60%); pointer-events: none; }
+  .hero-left { display: flex; flex-direction: column; justify-content: center; padding: 5rem 3rem 5rem 5rem; }
+  .hero-eyebrow { font-family: 'DM Mono', monospace; font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); margin-bottom: 1.5rem; opacity: 0; animation: fadeUp 0.8s ease 0.2s forwards; }
+  .hero-name { font-family: 'Syne', sans-serif; font-size: clamp(2.6rem, 4.5vw, 4.2rem); font-weight: 800; line-height: 1.05; letter-spacing: -0.02em; color: var(--ink); margin-bottom: 0.5rem; opacity: 0; animation: fadeUp 0.8s ease 0.4s forwards; }
+  .hero-name span { color: var(--gold); }
+  .hero-title { font-style: italic; font-size: 1.4rem; color: var(--muted); font-weight: 300; margin-bottom: 2rem; opacity: 0; animation: fadeUp 0.8s ease 0.6s forwards; }
+  .hero-desc { font-size: 1rem; color: var(--muted); max-width: 440px; line-height: 1.9; margin-bottom: 2.5rem; opacity: 0; animation: fadeUp 0.8s ease 0.8s forwards; }
+  .hero-cta { display: flex; gap: 1rem; flex-wrap: wrap; opacity: 0; animation: fadeUp 0.8s ease 1s forwards; }
+  .btn-primary { font-family: 'DM Mono', monospace; font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; padding: 0.9rem 2rem; background: var(--accent); color: var(--paper); border: none; cursor: pointer; text-decoration: none; transition: background 0.25s, transform 0.2s; }
+  .btn-primary:hover { background: var(--gold); transform: translateY(-1px); }
+  .btn-secondary { font-family: 'DM Mono', monospace; font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; padding: 0.9rem 2rem; background: transparent; color: var(--accent); border: 1px solid var(--accent); cursor: pointer; text-decoration: none; transition: all 0.25s; }
+  .btn-secondary:hover { background: var(--accent); color: var(--paper); }
+  .hero-right { display: flex; flex-direction: column; justify-content: center; padding: 5rem 5rem 5rem 3rem; border-left: 1px solid var(--rule); position: relative; }
+
+  /* YIELD CURVE VISUAL */
+  .finance-visual { width: 100%; opacity: 0; animation: fadeUp 0.8s ease 0.6s forwards; }
+  .chart-label { font-family: 'DM Mono', monospace; font-size: 0.62rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); margin-bottom: 1rem; }
+  .chart-subtitle { font-family: 'DM Mono', monospace; font-size: 0.58rem; color: var(--muted); margin-bottom: 1.5rem; letter-spacing: 0.06em; }
+  .yield-chart-wrap { position: relative; width: 100%; height: 200px; }
+  .yield-svg { width: 100%; height: 100%; overflow: visible; }
+  .chart-annotation { font-family: 'DM Mono', monospace; font-size: 0.58rem; fill: var(--muted); }
+  .chart-annotation-gold { font-family: 'DM Mono', monospace; font-size: 0.6rem; fill: var(--gold); font-weight: 500; }
+
+  /* TICKER STRIP */
+  .ticker-strip { margin-top: 2rem; padding: 1rem 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); overflow: hidden; position: relative; }
+  .ticker-strip::before, .ticker-strip::after { content: ''; position: absolute; top: 0; bottom: 0; width: 3rem; z-index: 2; }
+  .ticker-strip::before { left: 0; background: linear-gradient(to right, var(--paper), transparent); }
+  .ticker-strip::after { right: 0; background: linear-gradient(to left, var(--paper), transparent); }
+  .ticker-inner { display: flex; gap: 2.5rem; animation: tickerScroll 18s linear infinite; width: max-content; }
+  .ticker-item { display: flex; flex-direction: column; gap: 0.1rem; flex-shrink: 0; }
+  .ticker-sym { font-family: 'DM Mono', monospace; font-size: 0.65rem; font-weight: 500; color: var(--ink); letter-spacing: 0.08em; }
+  .ticker-val { font-family: 'DM Mono', monospace; font-size: 0.58rem; }
+  .ticker-up { color: #2d7a45; }
+  .ticker-dn { color: #b33030; }
+  @keyframes tickerScroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+  /* CONTACT STRIP */
+  .contact-strip { margin-top: 1.8rem; display: flex; flex-direction: column; gap: 0.5rem; }
+  .contact-item { font-family: 'DM Mono', monospace; font-size: 0.7rem; color: var(--muted); display: flex; align-items: center; gap: 0.8rem; }
+  .contact-item a { color: var(--muted); text-decoration: none; transition: color 0.2s; }
+  .contact-item a:hover { color: var(--gold); }
+  .contact-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--gold); flex-shrink: 0; }
+
+  /* SECTIONS */
+  section { padding: 7rem 5rem; }
+  .section-header { display: flex; align-items: baseline; gap: 1.5rem; margin-bottom: 4rem; }
+  .section-num { font-family: 'DM Mono', monospace; font-size: 0.7rem; color: var(--gold); letter-spacing: 0.1em; }
+  .section-title { font-family: 'Syne', sans-serif; font-size: clamp(1.7rem, 2.8vw, 2.4rem); font-weight: 700; color: var(--ink); letter-spacing: -0.02em; }
+  .section-rule { flex: 1; height: 1px; background: linear-gradient(90deg, var(--rule), transparent); }
+
+  /* EXPERIENCE */
+  #experience { background: var(--cream); }
+  .exp-list { display: flex; flex-direction: column; }
+  .exp-item { display: grid; grid-template-columns: 220px 1fr; gap: 3rem; padding: 3rem 0; border-bottom: 1px solid var(--rule); }
+  .exp-item:first-child { border-top: 1px solid var(--rule); }
+  .exp-period { font-family: 'DM Mono', monospace; font-size: 0.68rem; letter-spacing: 0.08em; color: var(--gold); margin-bottom: 0.4rem; }
+  .exp-company { font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700; color: var(--ink); margin-bottom: 0.2rem; }
+  .exp-location { font-family: 'DM Mono', monospace; font-size: 0.62rem; color: var(--muted); letter-spacing: 0.06em; }
+  .exp-role { font-size: 1.2rem; font-style: italic; color: var(--accent); margin-bottom: 1.2rem; font-weight: 400; }
+  .exp-bullets { list-style: none; display: flex; flex-direction: column; gap: 0.6rem; }
+  .exp-bullets li { font-size: 0.97rem; color: var(--muted); line-height: 1.75; padding-left: 1.2rem; position: relative; }
+  .exp-bullets li::before { content: '—'; position: absolute; left: 0; color: var(--gold); }
+  .tag-row { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 1rem; }
+  .exp-tag { font-family: 'DM Mono', monospace; font-size: 0.6rem; letter-spacing: 0.08em; text-transform: uppercase; padding: 0.18rem 0.6rem; background: rgba(184,134,11,0.1); color: var(--gold); border: 1px solid rgba(184,134,11,0.2); }
+
+  /* PROJECTS */
+  #projects { background: var(--paper); }
+  .project-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; }
+  .project-card { background: rgba(255,255,255,0.55); border: 1px solid var(--rule); padding: 2.2rem; position: relative; overflow: hidden; transition: transform 0.3s, box-shadow 0.3s; display: flex; flex-direction: column; }
+  .project-card::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--gold), var(--accent)); transform: scaleX(0); transform-origin: left; transition: transform 0.3s; }
+  .project-card:hover { transform: translateY(-5px); box-shadow: 0 20px 50px rgba(0,0,0,0.08); }
+  .project-card:hover::after { transform: scaleX(1); }
+  .project-year { font-family: 'DM Mono', monospace; font-size: 0.62rem; letter-spacing: 0.12em; color: var(--gold); margin-bottom: 0.8rem; }
+  .project-name { font-family: 'Syne', sans-serif; font-size: 1.05rem; font-weight: 700; color: var(--ink); margin-bottom: 0.8rem; line-height: 1.3; }
+  .project-desc { font-size: 0.92rem; color: var(--muted); line-height: 1.75; flex: 1; }
+  .project-metrics { margin-top: 1.2rem; display: flex; flex-direction: column; gap: 0.3rem; }
+  .metric-item { display: flex; align-items: baseline; gap: 0.5rem; padding: 0.5rem 0.7rem; background: rgba(26,58,42,0.04); border-left: 2px solid var(--gold); }
+  .metric-val { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1rem; color: var(--accent); }
+  .metric-label { font-family: 'DM Mono', monospace; font-size: 0.62rem; color: var(--muted); letter-spacing: 0.05em; }
+  .project-footer { margin-top: 1.4rem; padding-top: 1rem; border-top: 1px solid var(--rule); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
+  .project-tags { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+  .project-tag { font-family: 'DM Mono', monospace; font-size: 0.58rem; letter-spacing: 0.06em; text-transform: uppercase; padding: 0.15rem 0.5rem; color: var(--muted); border: 1px solid rgba(107,100,85,0.25); }
+  .github-link { font-family: 'DM Mono', monospace; font-size: 0.62rem; color: var(--gold); text-decoration: none; letter-spacing: 0.06em; display: flex; align-items: center; gap: 0.4rem; transition: color 0.2s; }
+  .github-link:hover { color: var(--accent); }
+  .github-link svg { width: 12px; height: 12px; }
+  .view-detail-btn { margin-top: 1rem; font-family: 'DM Mono', monospace; font-size: 0.62rem; letter-spacing: 0.1em; text-transform: uppercase; padding: 0.5rem 1rem; background: none; border: 1px solid rgba(184,134,11,0.35); color: var(--gold); cursor: pointer; transition: all 0.2s; width: 100%; }
+  .view-detail-btn:hover { background: var(--gold); color: var(--paper); border-color: var(--gold); }
+
+  /* MODAL */
+  .modal-overlay { display: none; position: fixed; inset: 0; z-index: 200; background: rgba(13,13,13,0.75); backdrop-filter: blur(6px); overflow-y: auto; padding: 3rem 1.5rem; }
+  .modal-overlay.open { display: flex; align-items: flex-start; justify-content: center; }
+  .modal { background: var(--paper); max-width: 760px; width: 100%; border: 1px solid var(--rule); position: relative; animation: modalIn 0.3s ease; }
+  @keyframes modalIn { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+  .modal-header { padding: 2.5rem 3rem 1.5rem; border-bottom: 1px solid var(--rule); position: relative; }
+  .modal-close { position: absolute; top: 1.5rem; right: 1.5rem; background: none; border: none; cursor: pointer; font-family: 'DM Mono', monospace; font-size: 0.7rem; color: var(--muted); letter-spacing: 0.08em; padding: 0.4rem 0.8rem; transition: color 0.2s; }
+  .modal-close:hover { color: var(--gold); }
+  .modal-tag { font-family: 'DM Mono', monospace; font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.7rem; }
+  .modal-title { font-family: 'Syne', sans-serif; font-size: 1.6rem; font-weight: 700; color: var(--ink); margin-bottom: 0.3rem; }
+  .modal-subtitle { font-style: italic; color: var(--muted); font-size: 1rem; }
+  .modal-body { padding: 2rem 3rem 3rem; }
+  .modal-section { margin-bottom: 2rem; }
+  .modal-section-label { font-family: 'DM Mono', monospace; font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.8rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--rule); }
+  .modal-text { font-size: 0.97rem; color: var(--muted); line-height: 1.8; }
+  .modal-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 2rem; }
+  .modal-metric-card { padding: 1.2rem; border: 1px solid var(--rule); background: rgba(255,255,255,0.5); text-align: center; }
+  .modal-metric-val { font-family: 'Syne', sans-serif; font-size: 1.5rem; font-weight: 800; color: var(--accent); line-height: 1; margin-bottom: 0.3rem; }
+  .modal-metric-label { font-family: 'DM Mono', monospace; font-size: 0.6rem; letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase; }
+  .modal-list { list-style: none; display: flex; flex-direction: column; gap: 0.5rem; }
+  .modal-list li { font-size: 0.95rem; color: var(--muted); padding-left: 1.2rem; position: relative; line-height: 1.7; }
+  .modal-list li::before { content: '—'; position: absolute; left: 0; color: var(--gold); }
+  .modal-github { display: inline-flex; align-items: center; gap: 0.6rem; font-family: 'DM Mono', monospace; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; padding: 0.8rem 1.5rem; border: 1px solid var(--accent); color: var(--accent); text-decoration: none; transition: all 0.2s; margin-top: 1rem; }
+  .modal-github:hover { background: var(--accent); color: var(--paper); }
+
+  /* SKILLS */
+  #skills { background: var(--accent); color: var(--paper); }
+  #skills .section-title { color: var(--paper); }
+  #skills .section-num { color: var(--gold-light); }
+  #skills .section-rule { background: linear-gradient(90deg, rgba(184,134,11,0.4), transparent); }
+  .skills-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem; }
+  .skill-group-label { font-family: 'DM Mono', monospace; font-size: 0.62rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold-light); margin-bottom: 1.2rem; padding-bottom: 0.7rem; border-bottom: 1px solid rgba(184,134,11,0.3); }
+  .skill-list { list-style: none; display: flex; flex-direction: column; gap: 0.5rem; }
+  .skill-list li { font-size: 0.95rem; color: rgba(245,240,232,0.75); }
+
+  /* EDUCATION */
+  #education { background: var(--cream); }
+  .edu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; }
+  .edu-card { padding: 3rem; border: 1px solid var(--rule); background: rgba(255,255,255,0.4); position: relative; }
+  .edu-card::before { content: ''; position: absolute; top: 0; left: 0; bottom: 0; width: 3px; background: linear-gradient(180deg, var(--gold), var(--accent)); }
+  .edu-degree { font-family: 'Syne', sans-serif; font-size: 1.15rem; font-weight: 700; color: var(--ink); margin-bottom: 0.3rem; }
+  .edu-school { font-size: 1rem; font-style: italic; color: var(--muted); margin-bottom: 0.3rem; }
+  .edu-year { font-family: 'DM Mono', monospace; font-size: 0.68rem; color: var(--gold); letter-spacing: 0.08em; margin-bottom: 1.5rem; }
+  .edu-gpa { display: flex; align-items: baseline; gap: 0.5rem; }
+  .edu-gpa-num { font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 800; color: var(--accent); }
+  .edu-gpa-label { font-family: 'DM Mono', monospace; font-size: 0.62rem; color: var(--muted); letter-spacing: 0.08em; }
+
+  /* CERTS */
+  #certifications { background: var(--paper); }
+  .cert-list { display: flex; flex-wrap: wrap; gap: 1rem; }
+  .cert-pill { font-family: 'DM Mono', monospace; font-size: 0.7rem; letter-spacing: 0.06em; padding: 0.7rem 1.4rem; border: 1px solid rgba(184,134,11,0.3); color: var(--accent); background: rgba(255,255,255,0.6); transition: all 0.2s; }
+  .cert-pill:hover { background: var(--accent); color: var(--paper); }
+
+  /* FOOTER */
+  footer { padding: 3.5rem 5rem; border-top: 1px solid var(--rule); display: flex; justify-content: space-between; align-items: center; }
+  .footer-name { font-family: 'Syne', sans-serif; font-size: 1.05rem; font-weight: 700; color: var(--accent); }
+  .footer-note { font-family: 'DM Mono', monospace; font-size: 0.62rem; color: var(--muted); letter-spacing: 0.08em; margin-top: 0.2rem; }
+  .footer-links { display: flex; gap: 1.5rem; }
+  .footer-links a { font-family: 'DM Mono', monospace; font-size: 0.65rem; color: var(--muted); text-decoration: none; letter-spacing: 0.08em; transition: color 0.2s; }
+  .footer-links a:hover { color: var(--gold); }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp { from { opacity:0; transform:translateY(18px); } to { opacity:1; transform:translateY(0); } }
+  .reveal { opacity:0; transform:translateY(24px); transition: opacity 0.7s ease, transform 0.7s ease; }
+  .reveal.visible { opacity:1; transform:translateY(0); }
+  .big-bg-text { position: absolute; right: -0.5rem; top: 50%; transform: translateY(-50%) rotate(90deg); font-family: 'Syne', sans-serif; font-size: 9rem; font-weight: 800; color: rgba(184,134,11,0.04); letter-spacing: -0.05em; pointer-events: none; user-select: none; white-space: nowrap; }
+
+  /* RESPONSIVE */
+  @media (max-width: 1024px) { .project-grid { grid-template-columns: 1fr 1fr; } .skills-grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 768px) { nav { padding: 1rem 1.5rem; } .nav-links { display: none; } .hero { grid-template-columns: 1fr; min-height: auto; } .hero-left { padding: 6rem 2rem 3rem; } .hero-right { padding: 3rem 2rem; border-left: none; border-top: 1px solid var(--rule); } section { padding: 5rem 2rem; } .exp-item { grid-template-columns: 1fr; gap: 1rem; } .project-grid { grid-template-columns: 1fr; } .edu-grid { grid-template-columns: 1fr; } footer { flex-direction: column; gap: 1.5rem; text-align: center; } .modal-header { padding: 2rem 1.5rem 1.5rem; } .modal-body { padding: 1.5rem; } .modal-metrics { grid-template-columns: 1fr 1fr; } }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">ASF · Portfolio</div>
+  <ul class="nav-links">
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#education">Education</a></li>
+    <li><a href="/cdn-cgi/l/email-protection#9cfdeffaa5a4a5acdcf2e5e9b2f9f8e9">Contact</a></li>
+  </ul>
+</nav>
+
+<div class="hero">
+  <div class="hero-left">
+    <div class="hero-eyebrow">MS Financial Engineering · NYU Tandon · Class of 2026</div>
+    <h1 class="hero-name">Athayya<br><span>Sharfina</span><br>Farahiyah</h1>
+    <p class="hero-title">Pricing · Investment Analysis · Research</p>
+    <p class="hero-desc">Financial engineering candidate with pricing experience at LSEG covering 100K+ fixed income securities. Background spans equity research, structured credit, ESG portfolio construction, and algorithmic trading — bridging rigorous quantitative methods with investment decision-making.</p>
+    <div class="hero-cta">
+      <a href="/cdn-cgi/l/email-protection#5d3c2e3b6465646d1d33242873383928" class="btn-primary">Get in Touch</a>
+      <a href="https://www.linkedin.com/in/athayyasf/" target="_blank" class="btn-secondary">LinkedIn</a>
+      <a href="https://github.com/AthayyaS" target="_blank" class="btn-secondary">GitHub</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="finance-visual">
+      <div class="chart-label">U.S. Treasury Yield Curve</div>
+      <div class="chart-subtitle">Zero-coupon term structure · Bootstrapped from bond market data</div>
+      <div class="yield-chart-wrap">
+        <svg class="yield-svg" viewBox="0 0 420 195" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="curveGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="rgba(184,134,11,0.18)"/>
+              <stop offset="100%" stop-color="rgba(184,134,11,0)"/>
+            </linearGradient>
+            <linearGradient id="curveGrad2" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="rgba(26,58,42,0.12)"/>
+              <stop offset="100%" stop-color="rgba(26,58,42,0)"/>
+            </linearGradient>
+          </defs>
+          <line x1="40" y1="20" x2="40" y2="160" stroke="rgba(184,134,11,0.2)" stroke-width="1"/>
+          <line x1="40" y1="160" x2="415" y2="160" stroke="rgba(184,134,11,0.2)" stroke-width="1"/>
+          <line x1="40" y1="125" x2="415" y2="125" stroke="rgba(184,134,11,0.07)" stroke-width="1" stroke-dasharray="3,4"/>
+          <line x1="40" y1="90" x2="415" y2="90" stroke="rgba(184,134,11,0.07)" stroke-width="1" stroke-dasharray="3,4"/>
+          <line x1="40" y1="55" x2="415" y2="55" stroke="rgba(184,134,11,0.07)" stroke-width="1" stroke-dasharray="3,4"/>
+          <text x="36" y="163" text-anchor="end" font-family="DM Mono, monospace" font-size="9" fill="#6b6455">3.5%</text>
+          <text x="36" y="128" text-anchor="end" font-family="DM Mono, monospace" font-size="9" fill="#6b6455">4.0%</text>
+          <text x="36" y="93" text-anchor="end" font-family="DM Mono, monospace" font-size="9" fill="#6b6455">4.5%</text>
+          <text x="36" y="58" text-anchor="end" font-family="DM Mono, monospace" font-size="9" fill="#6b6455">5.0%</text>
+          <text x="62" y="174" text-anchor="middle" font-family="DM Mono, monospace" font-size="8.5" fill="#6b6455">1M</text>
+          <text x="120" y="174" text-anchor="middle" font-family="DM Mono, monospace" font-size="8.5" fill="#6b6455">1Y</text>
+          <text x="185" y="174" text-anchor="middle" font-family="DM Mono, monospace" font-size="8.5" fill="#6b6455">2Y</text>
+          <text x="255" y="174" text-anchor="middle" font-family="DM Mono, monospace" font-size="8.5" fill="#6b6455">5Y</text>
+          <text x="335" y="174" text-anchor="middle" font-family="DM Mono, monospace" font-size="8.5" fill="#6b6455">10Y</text>
+          <text x="405" y="174" text-anchor="middle" font-family="DM Mono, monospace" font-size="8.5" fill="#6b6455">30Y</text>
+          <!-- Inverted curve fill -->
+          <path d="M62,68 C95,60 120,56 155,58 C185,60 215,68 255,82 C295,96 320,114 360,126 C382,132 398,135 415,137 L415,160 L62,160 Z" fill="url(#curveGrad2)"/>
+          <!-- Normal curve fill -->
+          <path d="M62,145 C95,138 120,126 155,112 C185,98 215,90 255,84 C295,78 325,74 360,72 C382,71 398,70 415,70 L415,160 L62,160 Z" fill="url(#curveGrad)"/>
+          <!-- Inverted dashed -->
+          <path d="M62,68 C95,60 120,56 155,58 C185,60 215,68 255,82 C295,96 320,114 360,126 C382,132 398,135 415,137" fill="none" stroke="rgba(26,58,42,0.45)" stroke-width="1.5" stroke-dasharray="5,3"/>
+          <!-- Normal curve animated -->
+          <path d="M62,145 C95,138 120,126 155,112 C185,98 215,90 255,84 C295,78 325,74 360,72 C382,71 398,70 415,70" fill="none" stroke="#b8860b" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="420" stroke-dashoffset="420">
+            <animate attributeName="stroke-dashoffset" from="420" to="0" dur="1.8s" begin="0.4s" fill="freeze" calcMode="spline" keySplines="0.4 0 0.2 1"/>
+          </path>
+          <!-- Dots -->
+          <circle cx="62" cy="145" r="3.5" fill="#b8860b" opacity="0"><animate attributeName="opacity" to="1" dur="0.2s" begin="0.7s" fill="freeze"/></circle>
+          <circle cx="120" cy="128" r="3.5" fill="#b8860b" opacity="0"><animate attributeName="opacity" to="1" dur="0.2s" begin="0.95s" fill="freeze"/></circle>
+          <circle cx="185" cy="108" r="3.5" fill="#b8860b" opacity="0"><animate attributeName="opacity" to="1" dur="0.2s" begin="1.2s" fill="freeze"/></circle>
+          <circle cx="255" cy="84" r="3.5" fill="#b8860b" opacity="0"><animate attributeName="opacity" to="1" dur="0.2s" begin="1.45s" fill="freeze"/></circle>
+          <circle cx="335" cy="73" r="3.5" fill="#b8860b" opacity="0"><animate attributeName="opacity" to="1" dur="0.2s" begin="1.65s" fill="freeze"/></circle>
+          <circle cx="405" cy="70" r="3.5" fill="#b8860b" opacity="0"><animate attributeName="opacity" to="1" dur="0.2s" begin="1.8s" fill="freeze"/></circle>
+          <!-- Legend -->
+          <line x1="44" y1="28" x2="60" y2="28" stroke="#b8860b" stroke-width="2.5"/>
+          <text x="64" y="32" font-family="DM Mono, monospace" font-size="9" fill="#b8860b">Normal curve</text>
+          <line x1="44" y1="42" x2="60" y2="42" stroke="rgba(26,58,42,0.5)" stroke-width="1.5" stroke-dasharray="5,3"/>
+          <text x="64" y="46" font-family="DM Mono, monospace" font-size="9" fill="#6b6455">Inverted (2022–23)</text>
+        </svg>
+      </div>
+      <div class="ticker-strip">
+        <div class="ticker-inner">
+          <div class="ticker-item"><span class="ticker-sym">US10Y</span><span class="ticker-val ticker-dn">4.21% ▼</span></div>
+          <div class="ticker-item"><span class="ticker-sym">US2Y</span><span class="ticker-val ticker-dn">4.59% ▼</span></div>
+          <div class="ticker-item"><span class="ticker-sym">SPX</span><span class="ticker-val ticker-up">5,187 ▲</span></div>
+          <div class="ticker-item"><span class="ticker-sym">VIX</span><span class="ticker-val ticker-dn">14.2 ▼</span></div>
+          <div class="ticker-item"><span class="ticker-sym">USD/CNY</span><span class="ticker-val ticker-up">7.24 ▲</span></div>
+          <div class="ticker-item"><span class="ticker-sym">GBP/USD</span><span class="ticker-val ticker-up">1.271 ▲</span></div>
+          <div class="ticker-item"><span class="ticker-sym">BRENT</span><span class="ticker-val ticker-dn">82.4 ▼</span></div>
+          <div class="ticker-item"><span class="ticker-sym">GOLD</span><span class="ticker-val ticker-up">2,345 ▲</span></div>
+          <div class="ticker-item"><span class="ticker-sym">US10Y</span><span class="ticker-val ticker-dn">4.21% ▼</span></div>
+          <div class="ticker-item"><span class="ticker-sym">US2Y</span><span class="ticker-val ticker-dn">4.59% ▼</span></div>
+          <div class="ticker-item"><span class="ticker-sym">SPX</span><span class="ticker-val ticker-up">5,187 ▲</span></div>
+          <div class="ticker-item"><span class="ticker-sym">VIX</span><span class="ticker-val ticker-dn">14.2 ▼</span></div>
+          <div class="ticker-item"><span class="ticker-sym">USD/CNY</span><span class="ticker-val ticker-up">7.24 ▲</span></div>
+          <div class="ticker-item"><span class="ticker-sym">GBP/USD</span><span class="ticker-val ticker-up">1.271 ▲</span></div>
+          <div class="ticker-item"><span class="ticker-sym">BRENT</span><span class="ticker-val ticker-dn">82.4 ▼</span></div>
+          <div class="ticker-item"><span class="ticker-sym">GOLD</span><span class="ticker-val ticker-up">2,345 ▲</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="contact-strip">
+      <div class="contact-item"><span class="contact-dot"></span><a href="mailto:asf9890@nyu.edu">asf9890@nyu.edu</a></div>
+      <div class="contact-item"><span class="contact-dot"></span><span>(+1) 929-622-8714</span></div>
+      <div class="contact-item"><span class="contact-dot"></span><a href="https://www.linkedin.com/in/athayyasf/" target="_blank">linkedin.com/in/athayyasf</a></div>
+      <div class="contact-item"><span class="contact-dot"></span><a href="https://github.com/AthayyaS" target="_blank">github.com/AthayyaS</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="section-header reveal"><span class="section-num">01</span><h2 class="section-title">Work Experience</h2><div class="section-rule"></div></div>
+  <div class="exp-list">
+    <div class="exp-item reveal">
+      <div class="exp-meta"><div class="exp-period">2025 — Present</div><div class="exp-company">London Stock Exchange Group</div><div class="exp-location">New York, NY</div></div>
+      <div class="exp-content">
+        <div class="exp-role">Pricing Consultant</div>
+        <ul class="exp-bullets">
+          <li>Constructed fixed income valuation models for 100K+ sovereign and corporate bonds, detecting outliers and estimating spread premiums over benchmark yield curves using trade and quote data.</li>
+          <li>Developed valuation models for 500+ bank loans by forecasting discount margins with rolling back tests across spread durations and market factors.</li>
+          <li>Enhanced municipal bond pricing workflows by standardizing methodologies for newly developed in-house analytics tools.</li>
+          <li>Designed an AI chatbot to automate internal documentation processing and handle pricing inquiries across the team.</li>
+        </ul>
+        <div class="tag-row"><span class="exp-tag">Fixed Income</span><span class="exp-tag">Yield Curves</span><span class="exp-tag">Bond Pricing</span><span class="exp-tag">Spread Analysis</span><span class="exp-tag">Bloomberg</span></div>
+      </div>
+    </div>
+    <div class="exp-item reveal">
+      <div class="exp-meta"><div class="exp-period">2025</div><div class="exp-company">Bank of America</div><div class="exp-location">New York, NY</div></div>
+      <div class="exp-content">
+        <div class="exp-role">Capstone Project Analyst</div>
+        <ul class="exp-bullets">
+          <li>Built a minimum-variance portfolio optimization model for 10 U.S. equity ETFs using Signature Laplace-based quantitative market research to improve risk-adjusted returns.</li>
+          <li>Designed a Python interactive dashboard for portfolio analytics tracking asset allocation, risk metrics, and rebalancing signals in real time.</li>
+        </ul>
+        <div class="tag-row"><span class="exp-tag">Portfolio Optimization</span><span class="exp-tag">Quantitative Research</span><span class="exp-tag">Python</span><span class="exp-tag">Risk Analytics</span></div>
+      </div>
+    </div>
+    <div class="exp-item reveal">
+      <div class="exp-meta"><div class="exp-period">2023 — 2024</div><div class="exp-company">Ernst &amp; Young</div><div class="exp-location">Jakarta, Indonesia</div></div>
+      <div class="exp-content">
+        <div class="exp-role">Associate Technology Risk Consultant</div>
+        <ul class="exp-bullets">
+          <li>Conducted IT general control risk assessments for 16 financial institutions within one year, achieving 138% utilization rate.</li>
+          <li>Evaluated access, change, and operational controls for statutory audits across the Indonesian financial sector.</li>
+          <li>Generated actionable IT control maturity insights using data enrichment and data-driven risk analytics.</li>
+        </ul>
+        <div class="tag-row"><span class="exp-tag">Risk Assessment</span><span class="exp-tag">Financial Institutions</span><span class="exp-tag">Data Analytics</span><span class="exp-tag">Audit</span></div>
+      </div>
+    </div>
+    <div class="exp-item reveal">
+      <div class="exp-meta"><div class="exp-period">2025</div><div class="exp-company">NYU Tandon School of Engineering</div><div class="exp-location">Brooklyn, NY</div></div>
+      <div class="exp-content">
+        <div class="exp-role">Valuation Teaching Assistant</div>
+        <ul class="exp-bullets">
+          <li>Performed valuation analysis on bonds, equities, and derivatives, translating complex quantitative concepts for graduate students.</li>
+          <li>Guided 50+ students using Python and Excel for financial valuation, including DCF modeling and derivatives pricing.</li>
+        </ul>
+        <div class="tag-row"><span class="exp-tag">Valuation</span><span class="exp-tag">Derivatives</span><span class="exp-tag">DCF</span><span class="exp-tag">Teaching</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="section-header reveal"><span class="section-num">02</span><h2 class="section-title">Selected Projects</h2><div class="section-rule"></div></div>
+  <div class="project-grid">
+
+    <div class="project-card reveal">
+      <div class="project-year">2025 · Equity Research</div>
+      <div class="project-name">Equity Valuation &amp; Investment Thesis — BYD</div>
+      <p class="project-desc">Full sell-side style equity research report on BYD Company Limited. Applied 3-statement financial modeling, competitive advantage scoring (350/500), and market multiples analysis to derive valuation and investment thesis.</p>
+      <div class="project-metrics">
+        <div class="metric-item"><span class="metric-val">CNY 890B</span><span class="metric-label">Market Cap Derived</span></div>
+        <div class="metric-item"><span class="metric-val">P/E 24.9×</span><span class="metric-label">vs Tesla 107.5× / Toyota 7.7×</span></div>
+      </div>
+      <div class="project-footer">
+        <div class="project-tags"><span class="project-tag">DCF</span><span class="project-tag">Market Multiples</span><span class="project-tag">Equity Research</span></div>
+        <a href="https://github.com/AthayyaS/Equity_Valuation_Investment_Analysis" target="_blank" class="github-link"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>GitHub</a>
+      </div>
+      <button class="view-detail-btn" onclick="openModal('byd')">View Full Analysis →</button>
+    </div>
+
+    <div class="project-card reveal">
+      <div class="project-year">2025 · Fixed Income</div>
+      <div class="project-name">Yield Curve Engineering — ZCB Bootstrapping</div>
+      <p class="project-desc">Reconstructed the U.S. zero-coupon yield curve from raw Treasury bond data. Computed accrued interest, invoice prices, and discount factors under actual/actual convention. Calibrated curve by minimizing pricing errors via Solver.</p>
+      <div class="project-metrics">
+        <div class="metric-item"><span class="metric-val">100+</span><span class="metric-label">U.S. Treasury Bonds Fitted</span></div>
+        <div class="metric-item"><span class="metric-val">ZCB</span><span class="metric-label">Full Term Structure Derived</span></div>
+      </div>
+      <div class="project-footer">
+        <div class="project-tags"><span class="project-tag">Bootstrapping</span><span class="project-tag">Fixed Income</span><span class="project-tag">Excel</span></div>
+        <a href="https://github.com/AthayyaS/Bootstrapping_Yield_Curve" target="_blank" class="github-link"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>GitHub</a>
+      </div>
+      <button class="view-detail-btn" onclick="openModal('yield')">View Full Analysis →</button>
+    </div>
+
+    <div class="project-card reveal">
+      <div class="project-year">2025 · Portfolio Management</div>
+      <div class="project-name">Sustainable Portfolio Optimization — ESG S&amp;P 500</div>
+      <p class="project-desc">Constructed an ESG-screened S&amp;P 500 portfolio using Bloomberg Terminal data, Monte Carlo simulation, and mean-variance optimization. The Max Sharpe Ratio ESG portfolio outperformed the traditional index on risk-adjusted metrics.</p>
+      <div class="project-metrics">
+        <div class="metric-item"><span class="metric-val">+54%</span><span class="metric-label">Sharpe Ratio Improvement</span></div>
+        <div class="metric-item"><span class="metric-val">Lower</span><span class="metric-label">Max Drawdown vs S&amp;P 500</span></div>
+      </div>
+      <div class="project-footer">
+        <div class="project-tags"><span class="project-tag">ESG</span><span class="project-tag">Monte Carlo</span><span class="project-tag">Python</span></div>
+        <a href="https://github.com/AthayyaS/Sustainable_Portfolio_Optimization" target="_blank" class="github-link"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>GitHub</a>
+      </div>
+      <button class="view-detail-btn" onclick="openModal('esg')">View Full Analysis →</button>
+    </div>
+
+    <div class="project-card reveal">
+      <div class="project-year">2025 · Quantitative Trading</div>
+      <div class="project-name">Strategy Backtesting &amp; Alpha Signals — Costco (COST)</div>
+      <p class="project-desc">Backtested Time Series Momentum (TSM) and Simple Moving Average (SMA 63/252) against buy-and-hold on Costco equity over 20 years of daily data. TSM achieved highest Sharpe ratio; SMA showed lowest drawdown.</p>
+      <div class="project-metrics">
+        <div class="metric-item"><span class="metric-val">20yr</span><span class="metric-label">Daily Backtest (2005–2025)</span></div>
+        <div class="metric-item"><span class="metric-val">TSM ↑</span><span class="metric-label">Best Risk-Adj. Return</span></div>
+      </div>
+      <div class="project-footer">
+        <div class="project-tags"><span class="project-tag">TSM</span><span class="project-tag">SMA</span><span class="project-tag">ARIMA</span></div>
+        <a href="https://github.com/AthayyaS/Backtesting_Trading_Strategies" target="_blank" class="github-link"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>GitHub</a>
+      </div>
+      <button class="view-detail-btn" onclick="openModal('backtest')">View Full Analysis →</button>
+    </div>
+
+    <div class="project-card reveal">
+      <div class="project-year">2024 · Structured Credit</div>
+      <div class="project-name">Structured Credit &amp; Risk Analytics — CDO Pricing</div>
+      <p class="project-desc">Structured and priced CDO tranches from a pool of 10 high-yield bonds using Monte Carlo cash-flow simulation. Computed tranche-level PV, IRR, and ROE. Built a modular Python pipeline with 12-panel research output charts.</p>
+      <div class="project-metrics">
+        <div class="metric-item"><span class="metric-val">10</span><span class="metric-label">High-Yield Bonds Pooled</span></div>
+        <div class="metric-item"><span class="metric-val">3</span><span class="metric-label">Tranches — Equity · Mezz · Senior</span></div>
+      </div>
+      <div class="project-footer">
+        <div class="project-tags"><span class="project-tag">CDO</span><span class="project-tag">Monte Carlo</span><span class="project-tag">IRR/ROE</span></div>
+        <a href="https://github.com/AthayyaS/Structured_Credit_Risk_Analytics" target="_blank" class="github-link"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>GitHub</a>
+      </div>
+      <button class="view-detail-btn" onclick="openModal('cdo')">View Full Analysis →</button>
+    </div>
+
+    <div class="project-card reveal">
+      <div class="project-year">2025 · Algorithmic Trading</div>
+      <div class="project-name">FX Algorithmic Trading System — GBP/USD</div>
+      <p class="project-desc">Built a full FX algo trading system using hybrid macro-technical strategies. Combined SMA crossovers, Kalman filter trend estimation, and ATR-based dynamic position sizing. Macro-driven GBP/USD model achieved superior risk-adjusted performance.</p>
+      <div class="project-metrics">
+        <div class="metric-item"><span class="metric-val">3</span><span class="metric-label">Signal Methods Combined</span></div>
+        <div class="metric-item"><span class="metric-val">Kalman</span><span class="metric-label">Filter + ATR Sizing</span></div>
+      </div>
+      <div class="project-footer">
+        <div class="project-tags"><span class="project-tag">Kalman Filter</span><span class="project-tag">ATR</span><span class="project-tag">FX</span></div>
+        <a href="https://github.com/AthayyaS/FX-Algo-Trading" target="_blank" class="github-link"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>GitHub</a>
+      </div>
+      <button class="view-detail-btn" onclick="openModal('fx')">View Full Analysis →</button>
+    </div>
+
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="section-header reveal"><span class="section-num">03</span><h2 class="section-title">Skills &amp; Tools</h2><div class="section-rule"></div></div>
+  <div class="skills-grid">
+    <div class="skill-group reveal"><div class="skill-group-label">Finance Tools</div><ul class="skill-list"><li>Bloomberg Terminal</li><li>LSEG Workspace</li><li>Excel (Advanced)</li><li>Power BI</li><li>Tableau</li></ul></div>
+    <div class="skill-group reveal"><div class="skill-group-label">Programming</div><ul class="skill-list"><li>Python (Pandas, NumPy, SciPy)</li><li>R (Statistical Analysis)</li><li>SQL</li><li>MATLAB</li><li>Azure AI/ML Studio</li></ul></div>
+    <div class="skill-group reveal"><div class="skill-group-label">Finance Areas</div><ul class="skill-list"><li>Fixed Income Valuation</li><li>Equity Research &amp; Valuation</li><li>Portfolio Optimization</li><li>Derivatives Pricing</li><li>Structured Credit (CDO)</li><li>FX Algorithmic Trading</li></ul></div>
+    <div class="skill-group reveal"><div class="skill-group-label">Coursework</div><ul class="skill-list"><li>Financial Statements &amp; Analytics</li><li>Valuation</li><li>Derivative Securities</li><li>Mergers &amp; Acquisitions</li><li>Quantitative Methods</li><li>Equity Trading</li></ul></div>
+  </div>
+</section>
+
+<!-- EDUCATION -->
+<section id="education">
+  <div class="section-header reveal"><span class="section-num">04</span><h2 class="section-title">Education</h2><div class="section-rule"></div></div>
+  <div class="edu-grid">
+    <div class="edu-card reveal"><div class="edu-degree">M.S. Financial Engineering</div><div class="edu-school">New York University, Tandon School of Engineering</div><div class="edu-year">Brooklyn, NY · Expected May 2026</div><div class="edu-gpa"><span class="edu-gpa-num">3.8</span><span class="edu-gpa-label">/ 4.0 GPA</span></div></div>
+    <div class="edu-card reveal"><div class="edu-degree">B.S. Industrial Engineering</div><div class="edu-school">Bandung Institute of Technology (ITB)</div><div class="edu-year">Indonesia · Graduated 2023</div><div class="edu-gpa"><span class="edu-gpa-num">3.8</span><span class="edu-gpa-label">/ 4.0 GPA</span></div></div>
+  </div>
+</section>
+
+<!-- CERTIFICATIONS -->
+<section id="certifications">
+  <div class="section-header reveal"><span class="section-num">05</span><h2 class="section-title">Certifications</h2><div class="section-rule"></div></div>
+  <div class="cert-list reveal">
+    <div class="cert-pill">Bloomberg Market Concepts</div>
+    <div class="cert-pill">EY Corporate Finance</div>
+    <div class="cert-pill">Wharton Financial Modeling Specialization</div>
+    <div class="cert-pill">FINRA Securities Industry Essentials (US)</div>
+  </div>
+</section>
+
+<footer>
+  <div><div class="footer-name">Athayya Sharfina Farahiyah</div><div class="footer-note">Open to full-time · Pricing Evaluation · Investment Analysis · Research · 2026</div></div>
+  <div class="footer-links"><a href="/cdn-cgi/l/email-protection#87e6f4e1bebfbeb7c7e9fef2a9e2e3f2">Email</a><a href="https://www.linkedin.com/in/athayyasf/" target="_blank">LinkedIn</a><a href="https://github.com/AthayyaS" target="_blank">GitHub</a></div>
+</footer>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="modal-byd" onclick="closeModalOutside(event,'byd')">
+  <div class="modal">
+    <div class="modal-header"><button class="modal-close" onclick="closeModal('byd')">✕ Close</button><div class="modal-tag">2025 · Equity Research · FRE Course · NYU</div><div class="modal-title">Equity Valuation &amp; Investment Thesis</div><div class="modal-subtitle">BYD Company Limited (SEHK: 1211)</div></div>
+    <div class="modal-body">
+      <div class="modal-metrics"><div class="modal-metric-card"><div class="modal-metric-val">CNY 890B</div><div class="modal-metric-label">Market Cap Derived</div></div><div class="modal-metric-card"><div class="modal-metric-val">22%</div><div class="modal-metric-label">Global PEV Share</div></div><div class="modal-metric-card"><div class="modal-metric-val">24.9×</div><div class="modal-metric-label">P/E Ratio</div></div></div>
+      <div class="modal-section"><div class="modal-section-label">Overview</div><p class="modal-text">Conducted a comprehensive equity research analysis on BYD Company Limited — the world's largest EV manufacturer by volume. Structured in sell-side research format, the report covers business model assessment, competitive positioning, financial performance, and a multiples-based valuation anchored in real market data.</p></div>
+      <div class="modal-section"><div class="modal-section-label">Methodology</div><ul class="modal-list"><li>3-Statement financial modeling using FY2023 actuals: CNY 602B revenue, 5.39% operating margin, CNY 74.6B operating cash flows</li><li>Competitive advantage scoring across 10 dimensions — weighted 350/500, strongest in scale (5/5), government support (4/5), and technology innovation (4/5)</li><li>Market multiples comparison: P/E 24.9× vs Tesla 107.5× and Toyota 7.7×; EV/EBITDA 9.8× vs Tesla 99.6×</li><li>Growth matrix mapping 8 strategic scenarios by probability and payoff — EV leadership rated high-probability, large-payoff</li><li>Business risk assessment: China revenue concentration (73.4%), debt-to-assets ratio exceeding 70%, geopolitical tariff exposure</li></ul></div>
+      <div class="modal-section"><div class="modal-section-label">Key Findings</div><ul class="modal-list"><li>BYD's vertical integration (batteries to vehicles) provides durable cost control and supply chain resilience vs. peers</li><li>International revenue grew 75.2% YoY in FY2023, diversifying away from domestic market dependence</li><li>Negative working capital (CNY -245.6B) reflects aggressive use of trade credit — a common auto industry strategy but heightens refinancing risk</li><li>Valuation sits between Tesla's speculative premium and Toyota's mature stability — reflects balanced growth expectations</li></ul></div>
+      <a href="https://github.com/AthayyaS/Equity_Valuation_Investment_Analysis" target="_blank" class="modal-github"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>View on GitHub</a>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-yield" onclick="closeModalOutside(event,'yield')">
+  <div class="modal">
+    <div class="modal-header"><button class="modal-close" onclick="closeModal('yield')">✕ Close</button><div class="modal-tag">2025 · Fixed Income · FRE 6103 Valuation · Prof. David Shimko</div><div class="modal-title">Yield Curve Engineering</div><div class="modal-subtitle">Bootstrapping U.S. Treasuries to a Zero-Coupon Term Structure</div></div>
+    <div class="modal-body">
+      <div class="modal-metrics"><div class="modal-metric-card"><div class="modal-metric-val">100+</div><div class="modal-metric-label">U.S. Bonds Fitted</div></div><div class="modal-metric-card"><div class="modal-metric-val">Act/Act</div><div class="modal-metric-label">Day Count Convention</div></div><div class="modal-metric-card"><div class="modal-metric-val">ZCB</div><div class="modal-metric-label">Full Curve Derived</div></div></div>
+      <div class="modal-section"><div class="modal-section-label">Overview</div><p class="modal-text">Reconstructed the U.S. zero-coupon bond yield curve from live Treasury bond market data. All analysis done in Excel without VBA or add-ins — demonstrating the full mechanics of bootstrapping, day-count convention handling, and parameter calibration from first principles using only core spreadsheet tools and Excel Solver.</p></div>
+      <div class="modal-section"><div class="modal-section-label">Methodology</div><ul class="modal-list"><li>Computed last coupon date, next coupon date, and accrued interest using actual/actual convention (as per TreasuryDirect specifications)</li><li>Derived invoice prices (bid/ask/average) and time-to-maturity in decimal years for each bond in the dataset</li><li>Constructed a full coupon payment grid mapping all payment dates across 100+ bonds with issue frequency distinction pre/post 2029</li><li>Applied bootstrapping to extract zero-coupon spot rates from short to long maturities, building up the full discount factor curve</li><li>Minimized sum of squared bond pricing errors via Excel Solver for final curve calibration</li><li>Produced scatterplot of fitted vs. invoice values and labeled ZCB term structure chart</li></ul></div>
+      <div class="modal-section"><div class="modal-section-label">Relevance to Pricing Roles</div><p class="modal-text">This project mirrors the core work performed at LSEG as a Pricing Consultant — constructing and maintaining yield curves used to mark and evaluate fixed income securities. Proficiency in bootstrapping, day-count conventions, and discount factor derivation is foundational for pricing evaluator, fixed income analyst, and rates research roles.</p></div>
+      <a href="https://github.com/AthayyaS/Bootstrapping_Yield_Curve" target="_blank" class="modal-github"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>View on GitHub</a>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-esg" onclick="closeModalOutside(event,'esg')">
+  <div class="modal">
+    <div class="modal-header"><button class="modal-close" onclick="closeModal('esg')">✕ Close</button><div class="modal-tag">2025 · Portfolio Management · Group Project — Athayya &amp; Peter</div><div class="modal-title">Sustainable Portfolio Optimization</div><div class="modal-subtitle">ESG-Screened S&amp;P 500 vs. Traditional Index — Bloomberg &amp; Python</div></div>
+    <div class="modal-body">
+      <div class="modal-metrics"><div class="modal-metric-card"><div class="modal-metric-val">+54%</div><div class="modal-metric-label">Sharpe Ratio Gain</div></div><div class="modal-metric-card"><div class="modal-metric-val">Lower</div><div class="modal-metric-label">Max Drawdown</div></div><div class="modal-metric-card"><div class="modal-metric-val">Bloomberg</div><div class="modal-metric-label">Data Source</div></div></div>
+      <div class="modal-section"><div class="modal-section-label">Overview</div><p class="modal-text">Investigated whether ESG integration enhances financial performance for institutional investors. Using Bloomberg Terminal ESG data (Sustainalytics), Python-based optimization, and 10,000-scenario Monte Carlo simulation, the study compared the Maximum Sharpe Ratio ESG portfolio against the traditional S&amp;P 500 benchmark — including performance during recession periods.</p></div>
+      <div class="modal-section"><div class="modal-section-label">Methodology</div><ul class="modal-list"><li>ESG screening using ESMA guidelines: 80%+ allocation to ESG objectives, exclusion of fossil fuels and tobacco sectors</li><li>Bloomberg Terminal used for ESG scores, historical prices, and return data across S&amp;P 500 constituents</li><li>Mean-variance optimization to construct the efficient frontier and identify the Maximum Sharpe Ratio portfolio</li><li>Monte Carlo simulation (10,000+ paths) to stress-test portfolio under diverse market conditions</li><li>Evaluated across: annualized return, alpha, Sharpe ratio, beta, standard deviation, and maximum drawdown</li><li>Recession-period sub-analysis to test ESG resilience during market downturns (2008, 2020)</li></ul></div>
+      <div class="modal-section"><div class="modal-section-label">Key Findings</div><ul class="modal-list"><li>ESG Max Sharpe portfolio delivered superior risk-adjusted returns vs. traditional S&amp;P 500 over the full study period</li><li>Lower volatility and smaller drawdowns during economic stress — consistent with ESG resilience hypothesis</li><li>Generated positive alpha against the S&amp;P 500 benchmark, supporting the investment case for systematic ESG integration</li><li>Findings relevant for institutional ESG mandates as regulations tighten globally (ESMA, SFDR, CSRD, IFRS S1/S2)</li></ul></div>
+      <a href="https://github.com/AthayyaS/Sustainable_Portfolio_Optimization" target="_blank" class="modal-github"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>View on GitHub</a>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-backtest" onclick="closeModalOutside(event,'backtest')">
+  <div class="modal">
+    <div class="modal-header"><button class="modal-close" onclick="closeModal('backtest')">✕ Close</button><div class="modal-tag">2025 · Quantitative Strategies · FRE 7831 · NYU Tandon</div><div class="modal-title">Strategy Backtesting &amp; Alpha Signals</div><div class="modal-subtitle">TSM vs. SMA vs. Buy-and-Hold — Costco (COST), 20-Year Study</div></div>
+    <div class="modal-body">
+      <div class="modal-metrics"><div class="modal-metric-card"><div class="modal-metric-val">20yr</div><div class="modal-metric-label">Daily Data (2005–2025)</div></div><div class="modal-metric-card"><div class="modal-metric-val">ARIMA</div><div class="modal-metric-label">Return Model Selected</div></div><div class="modal-metric-card"><div class="modal-metric-val">TSM ↑</div><div class="modal-metric-label">Best Sharpe Ratio</div></div></div>
+      <div class="modal-section"><div class="modal-section-label">Overview</div><p class="modal-text">Evaluated three trading strategies — Buy-and-Hold, Time Series Momentum (TSM), and Simple Moving Average (SMA 63/252) — applied to Costco Wholesale (COST) over 20 years of daily adjusted prices (Feb 2005–Feb 2025). Costco was selected for its consistent financial strength (revenue grew from $52.9B to $264B) and well-documented long-term uptrend, making it an ideal test case for momentum strategy effectiveness.</p></div>
+      <div class="modal-section"><div class="modal-section-label">Methodology</div><ul class="modal-list"><li>Log returns computed from Yahoo Finance daily adjusted close data; ADF test confirmed stationarity (p &lt; 0.01, statistic -17.174)</li><li>Return distribution: mean 0.0691%/day, std dev 1.4128%, skewness -0.27, excess kurtosis 8.52 — fat-tailed, non-normal</li><li>ARIMA(2,0,0) with non-zero mean selected via auto.arima(); weak AR terms confirm minimal short-term serial dependence</li><li>TSM signal: long if trailing 12-month return positive, flat otherwise; captures trend persistence without requiring normality</li><li>SMA signal: long when 63-day MA crosses above 252-day MA; designed for drawdown mitigation</li><li>Performance measured on Sharpe ratio, annualized return, and maximum drawdown across all three strategies</li></ul></div>
+      <div class="modal-section"><div class="modal-section-label">Results</div><ul class="modal-list"><li>Buy-and-Hold: highest absolute return over 20 years, riding COST's secular uptrend from ~$50 to ~$1,000</li><li>TSM: highest Sharpe ratio — lower volatility by sidestepping momentum reversals during market downturns</li><li>SMA 63/252: lowest maximum drawdown — most effective risk mitigation, appropriate for conservative mandates</li><li>Consistent with Cai &amp; Schmidt (2020): TSM profitability driven by positive long-run drift and investor behavioral patterns</li></ul></div>
+      <a href="https://github.com/AthayyaS/Backtesting_Trading_Strategies" target="_blank" class="modal-github"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>View on GitHub</a>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-cdo" onclick="closeModalOutside(event,'cdo')">
+  <div class="modal">
+    <div class="modal-header"><button class="modal-close" onclick="closeModal('cdo')">✕ Close</button><div class="modal-tag">2024 · Structured Credit · NYU FRE · with Syed Ahzam Tariq</div><div class="modal-title">Structured Credit &amp; Risk Analytics</div><div class="modal-subtitle">CDO Tranche Pricing from 10 High-Yield Bonds</div></div>
+    <div class="modal-body">
+      <div class="modal-metrics"><div class="modal-metric-card"><div class="modal-metric-val">10</div><div class="modal-metric-label">Bonds in Pool</div></div><div class="modal-metric-card"><div class="modal-metric-val">3</div><div class="modal-metric-label">Tranches Priced</div></div><div class="modal-metric-card"><div class="modal-metric-val">10K+</div><div class="modal-metric-label">Monte Carlo Simulations</div></div></div>
+      <div class="modal-section"><div class="modal-section-label">Overview</div><p class="modal-text">Structured and priced a Collateralized Debt Obligation (CDO) from a reference portfolio of 10 high-yield bonds. Using a full Monte Carlo simulation pipeline written in Python, the project computed correlated default times, pooled cash flows, and applied waterfall logic to price equity, mezzanine, and senior tranches — outputting tranche PV, IRR, and ROE for risk analysis.</p></div>
+      <div class="modal-section"><div class="modal-section-label">Technical Pipeline</div><ul class="modal-list"><li>data_loader: bond parameters (spread, recovery rate, maturity, coupon) loaded from Excel or hardcoded defaults</li><li>simulation: correlated default times generated via Gaussian copula from correlated Z-scores; 10,000+ Monte Carlo paths</li><li>Pool cash flows modeled under each default scenario; CDO waterfall logic allocates losses to tranches in order of seniority</li><li>analytics: PV (present value), IRR (internal rate of return), and ROE (return on equity) computed per tranche; risk decomposition table quantifies each bond's contribution to tranche loss</li><li>charts: 12-panel research-style output chart generated programmatically with Matplotlib</li></ul></div>
+      <div class="modal-section"><div class="modal-section-label">Relevance</div><p class="modal-text">CDO pricing is central to structured credit desks, credit risk teams, and fixed income research. This project demonstrates hands-on proficiency in credit modeling, Monte Carlo simulation, and structured product analytics — directly applicable to pricing evaluator and credit analyst roles.</p></div>
+      <a href="https://github.com/AthayyaS/Structured_Credit_Risk_Analytics" target="_blank" class="modal-github"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>View on GitHub</a>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-fx" onclick="closeModalOutside(event,'fx')">
+  <div class="modal">
+    <div class="modal-header"><button class="modal-close" onclick="closeModal('fx')">✕ Close</button><div class="modal-tag">2025 · Algorithmic Trading · FX Markets</div><div class="modal-title">FX Algorithmic Trading System</div><div class="modal-subtitle">Hybrid Macro-Technical Strategy — GBP/USD</div></div>
+    <div class="modal-body">
+      <div class="modal-metrics"><div class="modal-metric-card"><div class="modal-metric-val">3</div><div class="modal-metric-label">Signal Methods</div></div><div class="modal-metric-card"><div class="modal-metric-val">Kalman</div><div class="modal-metric-label">Filter Applied</div></div><div class="modal-metric-card"><div class="modal-metric-val">GBP/USD</div><div class="modal-metric-label">Primary Pair</div></div></div>
+      <div class="modal-section"><div class="modal-section-label">Overview</div><p class="modal-text">Developed a complete FX algorithmic trading system combining macro fundamental analysis with three quantitative signal generation methods. The hybrid approach — integrating SMA crossover, Kalman filter trend estimation, and ATR-based position sizing — was designed to outperform pure technical strategies by incorporating macroeconomic context into GBP/USD signal generation.</p></div>
+      <div class="modal-section"><div class="modal-section-label">Technical Approach</div><ul class="modal-list"><li>SMA crossover: short-term (fast) vs. long-term (slow) moving average signals for entry and exit</li><li>Kalman filter: dynamic, noise-filtered trend estimation providing smoother signals than static SMA in volatile FX regimes</li><li>ATR (Average True Range): dynamic position sizing scaled to realized volatility — reduces exposure during turbulent markets, increases during trending regimes</li><li>Macro overlay: GBP/USD model incorporating interest rate differentials (UK vs. US) and economic data as directional priors</li><li>Full backtesting framework with walk-forward validation; performance metrics include Sharpe ratio, drawdown, and win rate</li></ul></div>
+      <div class="modal-section"><div class="modal-section-label">Results</div><p class="modal-text">The macro-driven GBP/USD model achieved superior risk-adjusted performance compared to purely technical strategies. The Kalman filter reduced false signals during choppy, range-bound markets, while ATR-based sizing improved drawdown management without sacrificing participation in trending moves. The hybrid approach demonstrated the value of combining macro regime context with quantitative signal generation.</p></div>
+      <a href="https://github.com/AthayyaS/FX-Algo-Trading" target="_blank" class="modal-github"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>View on GitHub</a>
+    </div>
+  </div>
+</div>
+
+<script>
+  const reveals = document.querySelectorAll('.reveal');
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach((e, i) => { if (e.isIntersecting) { setTimeout(() => e.target.classList.add('visible'), i * 70); obs.unobserve(e.target); } });
+  }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+  reveals.forEach(el => obs.observe(el));
+
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('.nav-links a[href^="#"]');
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(s => { if (window.scrollY >= s.offsetTop - 140) current = s.id; });
+    navLinks.forEach(a => { a.classList.toggle('active', a.getAttribute('href') === '#' + current); });
+  }, { passive: true });
+
+  function openModal(id) { document.getElementById('modal-'+id).classList.add('open'); document.body.style.overflow='hidden'; }
+  function closeModal(id) { document.getElementById('modal-'+id).classList.remove('open'); document.body.style.overflow=''; }
+  function closeModalOutside(e, id) { if (e.target === document.getElementById('modal-'+id)) closeModal(id); }
+  document.addEventListener('keydown', e => {
+    if (e.key==='Escape') {
+      document.querySelectorAll('.modal-overlay.open').forEach(m => {
+        m.classList.remove('open'); document.body.style.overflow='';
+      });
+    }
+  });
+</script>
+</body>
+</html>
